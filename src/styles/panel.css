@@ -961,6 +961,22 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+.resume-fallback {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+.resume-fallback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.resume-fallback-actions .copy-btn {
+  text-decoration: none;
+}
 .resume-actions.compact .btn {
   flex: 1 1 auto;
   min-height: 38px;
