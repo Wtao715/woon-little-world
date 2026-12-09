@@ -1,0 +1,434 @@
+/* ───────── world container ───────── */
+.world-scroller {
+  position: absolute;
+  inset: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  background: var(--sea);
+}
+.world-scroller::-webkit-scrollbar {
+  display: none;
+}
+.world {
+  display: block;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* shared SVG styling */
+.ink {
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.shadow {
+  fill: var(--ink);
+  opacity: 0.12;
+}
+.code-sign {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 17px;
+  font-weight: 700;
+  fill: var(--cream);
+}
+.shop-sign {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+/* ───────── places ───────── */
+.place {
+  cursor: pointer;
+  outline: none;
+}
+.place-hit {
+  fill: transparent;
+}
+.place-art {
+  transition: transform 320ms var(--ease), filter 320ms var(--ease);
+}
+.place:hover .place-art,
+.place:focus-visible .place-art,
+.place.is-active .place-art {
+  transform: translateY(-6px);
+}
+.place-ring {
+  fill: color-mix(in srgb, var(--accent) 14%, transparent);
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-dasharray: 7 6;
+  opacity: 0;
+  transition: opacity 260ms var(--ease);
+}
+.place:hover .place-ring {
+  opacity: 0.55;
+}
+.place:focus-visible .place-ring,
+.place.is-active .place-ring {
+  opacity: 1;
+  animation: ring-march 14s linear infinite;
+}
+@keyframes ring-march {
+  to {
+    stroke-dashoffset: -260;
+  }
+}
+
+/* dim other places a touch while one is open */
+.world.has-active .place:not(.is-active) .place-art {
+  filter: saturate(0.75) opacity(0.85);
+}
+
+/* name plates */
+.place-label .plate {
+  fill: rgba(255, 252, 245, 0.95);
+  stroke: rgba(43, 58, 85, 0.18);
+  stroke-width: 1;
+  transition: fill 200ms, stroke 200ms;
+}
+.plate-dot {
+  fill: var(--accent);
+}
+.plate-name {
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+.plate-tag {
+  opacity: 0;
+  transition: opacity 220ms var(--ease);
+}
+.plate-tag rect {
+  fill: var(--ink);
+}
+.plate-tag text {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  fill: #fff;
+}
+.place:hover .plate,
+.place:focus-visible .plate,
+.place.is-active .plate {
+  fill: #fff;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.place:hover .plate-tag,
+.place:focus-visible .plate-tag {
+  opacity: 1;
+}
+
+/* ───────── per-place ambient animation ───────── */
+.smoke circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  fill: #fff;
+  opacity: 0;
+  animation: smoke 5.5s ease-out infinite;
+}
+.smoke circle:nth-child(2) {
+  animation-delay: -1.8s;
+}
+.smoke circle:nth-child(3) {
+  animation-delay: -3.6s;
+}
+@keyframes smoke {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  20% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(14px, -46px) scale(1.6);
+  }
+}
+
+.screen {
+  animation: glow 4s ease-in-out infinite;
+}
+.screen.s2 {
+  animation-delay: -1.3s;
+}
+.screen.s3 {
+  animation-delay: -2.6s;
+}
+@keyframes glow {
+  0%,
+  100% {
+    fill: #fff3d6;
+  }
+  50% {
+    fill: #ffe2a3;
+  }
+}
+.place:hover .screen {
+  animation-duration: 1.2s;
+}
+
+.scanner {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sweep 7s ease-in-out infinite;
+}
+@keyframes sweep {
+  0%,
+  100% {
+    transform: rotate(-24deg);
+  }
+  50% {
+    transform: rotate(24deg);
+  }
+}
+.blink {
+  animation: blink 2.4s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    fill: #fff3d6;
+  }
+}
+
+.pages .page {
+  transform-box: fill-box;
+  transform-origin: center;
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 1;
+  opacity: 0;
+}
+.place:hover .pages .page,
+.place:focus-visible .pages .page {
+  animation: flutter 2.2s ease-in-out infinite;
+}
+.pages .p2 {
+  animation-delay: -0.7s !important;
+}
+.pages .p3 {
+  animation-delay: -1.4s !important;
+}
+@keyframes flutter {
+  0% {
+    opacity: 0;
+    transform: translate(0, 10px) rotate(0deg);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(18px, -40px) rotate(28deg);
+  }
+}
+
+.gear {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 9s linear infinite;
+}
+.gear-b {
+  animation-direction: reverse;
+  animation-duration: 6s;
+}
+.place:hover .gear {
+  animation-duration: 2.4s;
+}
+.place:hover .gear-b {
+  animation-duration: 1.6s;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.cell {
+  fill: var(--warm);
+  opacity: 0;
+  animation: cell 3.6s ease-in-out infinite;
+}
+.cell.c2 {
+  animation-delay: 1.2s;
+}
+.cell.c3 {
+  animation-delay: 2.4s;
+}
+@keyframes cell {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  35% {
+    opacity: 0.85;
+  }
+}
+
+.flower {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sway 4.5s ease-in-out infinite;
+}
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+.flag {
+  transform-box: fill-box;
+  transform-origin: 9% 100%;
+  transform: rotate(80deg);
+  transition: transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.place:hover .flag,
+.place:focus-visible .flag,
+.place.is-active .flag {
+  transform: rotate(0deg);
+}
+.envelope {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 300ms var(--ease), transform 300ms var(--ease);
+}
+.place:hover .envelope,
+.place:focus-visible .envelope {
+  opacity: 1;
+  transform: translateY(-8px);
+}
+
+/* ───────── environment ───────── */
+.foam {
+  animation: foam 6s ease-in-out infinite;
+}
+@keyframes foam {
+  50% {
+    stroke-width: 82px;
+    opacity: 0.7;
+  }
+}
+.shimmer {
+  animation: shimmer 3s ease-in-out infinite;
+}
+@keyframes shimmer {
+  50% {
+    opacity: 0.3;
+  }
+}
+.lamp {
+  animation: lamp 3s ease-in-out infinite;
+}
+@keyframes lamp {
+  50% {
+    fill: #ffe2a3;
+  }
+}
+
+.wave {
+  fill: none;
+  stroke: #e4f0fb;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  animation: wave 5s ease-in-out infinite;
+}
+@keyframes wave {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateX(-4px);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translateX(4px);
+  }
+}
+.boat {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: bob 4s ease-in-out infinite;
+}
+.boat-slow {
+  animation-duration: 5.5s;
+}
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(2deg);
+  }
+}
+.birds path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+.birds {
+  animation: birds 38s linear infinite;
+}
+@keyframes birds {
+  from {
+    transform: translate(-900px, 40px);
+  }
+  to {
+    transform: translate(1300px, -60px);
+  }
+}
+.cloud {
+  fill: #fff;
+  opacity: 0.85;
+  animation: drift 120s linear infinite;
+}
+.cloud.c1 {
+  animation-delay: -30s;
+}
+.cloud.c2 {
+  animation-duration: 160s;
+  animation-delay: -110s;
+  opacity: 0.7;
+}
+.cloud.c3 {
+  animation-duration: 140s;
+  animation-delay: -80s;
+}
+@keyframes drift {
+  from {
+    transform: translateX(-300px);
+  }
+  to {
+    transform: translateX(1950px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud,
+  .birds,
+  .smoke circle,
+  .pages .page {
+    animation: none !important;
+  }
+  .cloud.c1 {
+    transform: translateX(260px);
+  }
+  .cloud.c2 {
+    transform: translateX(1180px);
+  }
+  .cloud.c3 {
+    transform: translateX(760px);
+  }
+}
