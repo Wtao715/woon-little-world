@@ -49,6 +49,6 @@ export const contact = {
   email: 'woonwentao@gmail.com',
   phone: '01111158808',
   phoneIntl: '+601111158808',
-  github: { label: 'github.com/WT0715', url: 'https://github.com/WT0715' },
+  github: { label: 'github.com/Wtao715', url: 'https://github.com/Wtao715' },
   linkedin: { label: 'linkedin.com/in/woon-wen-tao', url: 'https://www.linkedin.com/in/woon-wen-tao' },
 };
