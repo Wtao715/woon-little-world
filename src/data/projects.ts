@@ -102,14 +102,27 @@ export const projects: Record<string, Project> = {
   },
 };
 
-// Placeholder content for the Automation Office — no details in the reference material yet.
-export const automationPlaceholders = [
-  {
-    title: 'Excel Automation Tools',
-    text: 'Tools that automate repetitive spreadsheet work. Project details, tech stack and my role are coming soon.',
+// Automation Office case study. Every fact here was supplied by Woon; do not add features, tech or metrics.
+export const excelAutomation = {
+  title: 'Excel Automation Tools',
+  subtitle: 'Spreadsheet reporting automation',
+  problem:
+    'Every week or month I processed a large master Excel file by hand, filtering, sorting and using XLOOKUP, to prepare:',
+  outputs: ['Insurance Renewal Listings', 'Renewal Retention Reports', 'Statements of Account'],
+  scale: 'The work covered about 30–60 agents and usually took 1–2 days to complete.',
+  approach:
+    'I developed automation tools with the help of GitHub Copilot. I supplied the requirements, business logic and workflow instructions from my own understanding of the work process, and used Copilot to assist with the implementation.',
+  steps: [
+    { label: 'Provide the master Excel file' },
+    { label: 'Enter the required Agent Codes' },
+    { label: 'Read and process the master file' },
+    { label: 'Filter records by Agent Code' },
+    { label: 'Extract only the required columns' },
+    { label: 'Generate the output files' },
+  ] satisfies FlowNode[],
+  result: {
+    before: '1–2 days',
+    after: '30–60 minutes',
+    text: 'Significantly reduced repetitive manual work and improved operational efficiency.',
   },
-  {
-    title: 'Business Process Automation',
-    text: 'Automation experience supporting day-to-day business workflows. Details coming soon.',
-  },
-];
+};

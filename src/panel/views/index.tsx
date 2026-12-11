@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { LocationId } from '../../data/locations';
 import { achievements, contact, education, profile } from '../../data/profile';
-import { automationPlaceholders, projects } from '../../data/projects';
+import { excelAutomation, projects } from '../../data/projects';
 import { skillBeds, skillById } from '../../data/skills';
 import { locationById } from '../../data/locations';
 import { useClipboard } from '../../hooks/misc';
-import { Chip, Icon, Pending, Section } from '../../ui/basics';
+import { Chip, FlowDiagram, Icon, Pending, Section } from '../../ui/basics';
 import { OrderJourney } from '../../ui/OrderJourney';
 import { ProjectCard } from '../../ui/ProjectCard';
 import { ResumeActions } from '../../ui/ResumeActions';
@@ -216,19 +216,51 @@ export function BookNestView({ go }: ViewProps) {
 
 /* ───────────── Automation Office ───────────── */
 export function AutomationOfficeView() {
+  const p = excelAutomation;
   return (
     <>
       <p className="lead">Where spreadsheets learn to run themselves.</p>
-      <Section title="Projects" aside={<Pending>Coming soon</Pending>}>
-        <div className="placeholder-grid">
-          {automationPlaceholders.map((p) => (
-            <article key={p.title} className="placeholder-card">
-              <h4>{p.title}</h4>
-              <p>{p.text}</p>
-              <Pending />
-            </article>
-          ))}
-        </div>
+      <Section title="Featured project">
+        <article className="project-card case-study">
+          <header>
+            <p className="eyebrow">{p.subtitle}</p>
+            <h4>{p.title}</h4>
+          </header>
+          <div className="impact">
+            <span className="sr-only">
+              Processing time reduced from {p.result.before} to about {p.result.after}.
+            </span>
+            <span className="impact-before" aria-hidden="true">
+              {p.result.before}
+            </span>
+            <span className="impact-arrow" aria-hidden="true">
+              <Icon name="arrowRight" size={18} />
+            </span>
+            <span className="impact-after" aria-hidden="true">
+              {p.result.after}
+            </span>
+            <small aria-hidden="true">Processing time per run</small>
+          </div>
+
+          <h5>Business problem</h5>
+          <p>{p.problem}</p>
+          <ul className="highlights compact">
+            {p.outputs.map((o) => (
+              <li key={o}>{o}</li>
+            ))}
+          </ul>
+          <p>{p.scale}</p>
+
+          <h5>My approach</h5>
+          <p>{p.approach}</p>
+          <FlowDiagram title="Workflow" nodes={p.steps} />
+
+          <h5>Results</h5>
+          <p>
+            Reduced the processing time from <strong>{p.result.before}</strong> to approximately{' '}
+            <strong>{p.result.after}</strong>. {p.result.text}
+          </p>
+        </article>
       </Section>
     </>
   );

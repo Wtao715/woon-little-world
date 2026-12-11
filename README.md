@@ -30,11 +30,11 @@ Every place has its own URL (`#/booknest`, `#/skill-garden?skill=react`, …), s
 All text lives in `src/data/`:
 
 - `profile.ts`: summary, education, achievements, contact details. `background` is a placeholder (`pending: true`).
-- `projects.ts`: project cards. `automationPlaceholders` holds the Automation Office cards until real details are added.
+- `projects.ts`: project cards. `excelAutomation` holds the Automation Office case study (problem, workflow steps, result).
 - `skills.ts`: skill beds; `usedIn` links each skill to project ids.
 - `locations.ts`: place names, taglines and accent colours (and positions on the 2D map).
 
-Placeholders render with a dashed **"Details pending"** tag. Remove the flag or replace the text when the content is ready.
+Placeholders (currently only the Home background) render with a dashed **"Details pending"** tag. Remove the flag or replace the text when the content is ready.
 
 ## How the 3D island works
 
