@@ -5,6 +5,7 @@ import { memo, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { BufferAttribute, BufferGeometry, MeshStandardMaterial, type Group } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { environment } from '../env/store';
 import { Merged } from './Merged';
 import { rng } from './math';
 import { custom, type Part } from './parts';
@@ -17,7 +18,8 @@ const cloudMat = new MeshStandardMaterial({
   emissive: '#eef4fb',
   emissiveIntensity: 0.32,
 });
-const birdMat = new MeshStandardMaterial({ color: '#5d6a80', roughness: 0.8 });
+// Transparent from the start (birds fade out at night), so fading never needs a new shader.
+const birdMat = new MeshStandardMaterial({ color: '#5d6a80', roughness: 0.8, transparent: true });
 
 function cloudGeometry(seed: number) {
   const rand = rng(seed);
@@ -127,8 +129,20 @@ export const Ambient3D = memo(function Ambient3D({ animate }: { animate: boolean
   const rocks = useRef<Group>(null);
   const birds = useRef<(Group | null)[]>([]);
   const wing = useMemo(wingGeometry, []);
+  const applied = useRef(0);
 
   useFrame((state) => {
+    // Time of day: clouds take the light of the hour (no glow at night); birds roost after dark.
+    if (applied.current !== environment.version) {
+      applied.current = environment.version;
+      const v = environment.values;
+      cloudMat.emissive.set(v.clouds.emissive);
+      cloudMat.emissiveIntensity = v.clouds.emissiveIntensity;
+      birdMat.opacity = v.birds;
+      birds.current.forEach((b) => {
+        if (b) b.visible = v.birds > 0.02;
+      });
+    }
     const t = animate ? state.clock.elapsedTime : 0;
     clouds.forEach((c, i) => {
       const g = cloudRefs.current[i];

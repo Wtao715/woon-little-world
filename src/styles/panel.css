@@ -43,7 +43,8 @@
     display: none;
   }
   /* keep the top bar clear of the drawer */
-  .app.panel-open .compass {
+  .app.panel-open .compass,
+  .app.panel-open .tod {
     visibility: hidden;
   }
 }

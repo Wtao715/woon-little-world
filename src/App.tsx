@@ -1,11 +1,13 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { WELCOME_STORAGE_KEY } from './config';
 import type { LocationId } from './data/locations';
 import { profile } from './data/profile';
+import { startEnvironment } from './env/store';
 import { useHashRoute } from './hooks/useHashRoute';
 import { useMediaQuery, useReducedMotion } from './hooks/misc';
 import { Panel } from './panel/Panel';
 import { CompassMenu } from './ui/CompassMenu';
+import { TimeOfDayControl } from './ui/TimeOfDayControl';
 import { Welcome } from './ui/Welcome';
 import { WorldBoundary, WorldLoading } from './ui/WorldBoundary';
 import { World } from './world/World';
@@ -31,6 +33,9 @@ export default function App() {
   const [welcome, setWelcome] = useState(() => !readDismissed() && place === null);
   const [mode, setMode] = useState<'3d' | '2d'>(() => (wants2D() || !supportsWebGL() ? '2d' : '3d'));
   const lastPlace = useRef<LocationId | null>(place);
+
+  // Day & night: follow the time in Malaysia. Before the first paint, so the sky is right from the start.
+  useLayoutEffect(() => startEnvironment(), []);
 
   useEffect(() => {
     if (!place) return;
@@ -116,7 +121,10 @@ export default function App() {
             <small>{profile.name} · Software Engineer</small>
           </span>
         </button>
-        <CompassMenu active={place} onGo={(id) => (id ? go(id) : place ? close() : undefined)} />
+        <div className="topbar-end">
+          <TimeOfDayControl />
+          <CompassMenu active={place} onGo={(id) => (id ? go(id) : place ? close() : undefined)} />
+        </div>
       </header>
 
       {!place && !welcome && (

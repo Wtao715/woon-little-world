@@ -401,6 +401,290 @@ kbd {
   padding: 10px 4px 4px;
 }
 
+/* right-hand group of the top bar: time of day + Explore */
+.topbar-end {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  pointer-events: none;
+}
+.topbar-end > * {
+  pointer-events: auto;
+}
+
+/* ───────── time of day (Malaysia time, Auto / Preview) ───────── */
+.tod {
+  position: relative;
+}
+.tod[data-period='dawn'],
+.tod-option-icon[data-period='dawn'] {
+  --tod-bg: #f8d4c8;
+  --tod-fg: #87473a;
+}
+.tod[data-period='morning'],
+.tod-option-icon[data-period='morning'] {
+  --tod-bg: #fbe4a8;
+  --tod-fg: #775710;
+}
+.tod[data-period='day'],
+.tod-option-icon[data-period='day'] {
+  --tod-bg: #f7d468;
+  --tod-fg: #6a4b04;
+}
+.tod[data-period='golden'],
+.tod-option-icon[data-period='golden'] {
+  --tod-bg: #f6b67c;
+  --tod-fg: #753c10;
+}
+.tod[data-period='night'],
+.tod-option-icon[data-period='night'] {
+  --tod-bg: #3e4985;
+  --tod-fg: #f1f3ff;
+}
+.tod-option-icon[data-period='auto'] {
+  --tod-bg: var(--primary-soft);
+  --tod-fg: var(--primary-deep);
+}
+.tod-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 7px 12px 7px 8px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 252, 245, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.tod-icon,
+.tod-option-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: var(--tod-bg);
+  color: var(--tod-fg);
+}
+.tod-icon {
+  width: 34px;
+  height: 34px;
+  transition:
+    background 600ms var(--ease),
+    color 600ms var(--ease);
+}
+.tod-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.tod-time {
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tod-sub {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.tod-badge {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-deep);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.tod.is-preview .tod-badge {
+  background: #fbefd6;
+  color: #7d5a14;
+}
+/* where the badge is hidden (smaller screens), a small warm dot says "previewing" */
+.tod-btn::after {
+  content: '';
+  position: absolute;
+  left: 33px;
+  top: 5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #eea13a;
+  box-shadow: 0 0 0 2px var(--paper);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 200ms var(--ease),
+    transform 200ms var(--ease);
+}
+.tod-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  width: min(300px, calc(100vw - 28px));
+  max-height: calc(100dvh - 100px);
+  overflow: auto;
+  background: var(--paper);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  padding: 8px;
+  animation: pop-in 220ms var(--ease);
+  transform-origin: top right;
+}
+.tod-now {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+  padding: 6px 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.tod-now-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary-deep);
+}
+.tod-now strong {
+  display: block;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.tod-now small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+/* the mode slot: "Following Malaysia time", or the Return to Auto button (same size, so nothing moves) */
+.tod-mode {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 42px;
+  margin: 4px 0 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.tod-following {
+  background: #f4efe3;
+  color: var(--ink-soft);
+}
+.tod-live {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4f9e6b;
+  box-shadow: 0 0 0 3px rgba(79, 158, 107, 0.18);
+}
+.tod-return {
+  border: none;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 160ms var(--ease);
+}
+.tod-return:hover {
+  background: var(--primary-deep);
+}
+.tod-options {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.tod-options legend {
+  padding: 4px 10px 6px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.tod-option {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+/* the real radio button stays (keyboard and screen readers); the row shows its state */
+.tod-option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.tod-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  transition: background 160ms var(--ease);
+}
+.tod-option:hover .tod-row {
+  background: #f6f0e3;
+}
+.tod-option input:checked + .tod-row {
+  background: var(--primary-soft);
+}
+.tod-option input:focus-visible + .tod-row {
+  outline: 2.5px solid var(--primary);
+  outline-offset: -2px;
+}
+.tod-option-icon {
+  width: 30px;
+  height: 30px;
+}
+.tod-option-text {
+  flex: 1;
+  min-width: 0;
+}
+.tod-option-text strong {
+  display: block;
+  font-size: 14px;
+}
+.tod-option-text small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.tod-check {
+  display: grid;
+  color: var(--primary-deep);
+  opacity: 0;
+}
+.tod-option input:checked + .tod-row .tod-check {
+  opacity: 1;
+}
+.tod-dev {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
 @keyframes pop-in {
   from {
     opacity: 0;
@@ -498,6 +782,30 @@ kbd {
   }
   .compass-btn {
     padding: 7px;
+  }
+  /* time of day: just the icon (the full time is in its menu) */
+  .tod-text {
+    display: none;
+  }
+  .tod-btn {
+    padding: 7px;
+  }
+  /* the menu lines up with the right edge of the top bar (past Explore: 48px + the 10px gap) */
+  .tod-menu {
+    right: -58px;
+    transform-origin: calc(100% - 82px) 0;
+  }
+}
+
+/* time of day on tablets and phones: the time without the second line; a dot instead of the badge */
+@media (max-width: 899px) {
+  .tod-sub,
+  .tod-badge {
+    display: none;
+  }
+  .tod.is-preview .tod-btn::after {
+    opacity: 1;
+    transform: none;
   }
 }
 

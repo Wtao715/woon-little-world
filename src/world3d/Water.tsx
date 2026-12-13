@@ -3,7 +3,7 @@
 // The water uses a small custom shader instead of textures or reflections: colour deepens away from
 // the shore, ripples move gently, glancing angles pick up the sky, and the sun leaves a soft glint.
 
-import { memo, useEffect, useMemo } from 'react';
+import { memo, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
   BufferAttribute,
@@ -16,6 +16,8 @@ import {
   UniformsUtils,
   Vector3,
 } from 'three';
+import { lightDirection } from '../env/interpolate';
+import { environment } from '../env/store';
 import { LAKE } from './layout';
 import { TAU, rng } from './math';
 import { RIVER, WATERFALL, WATER_Y, heightAt } from './terrain';
@@ -48,6 +50,7 @@ const waterFragment = /* glsl */ `
   uniform vec3 uFoam;
   uniform vec3 uSky;
   uniform vec3 uSun;
+  uniform vec3 uSpec;
   varying float vDepth;
   varying vec2 vFlow;
   varying vec3 vWorld;
@@ -69,11 +72,11 @@ const waterFragment = /* glsl */ `
     col = mix(col, uSky, clamp(fres * 0.9, 0.0, 0.65));
     vec3 R = reflect(-uSun, n);
     float spec = pow(clamp(dot(R, V), 0.0, 1.0), 90.0);
-    col += vec3(1.0, 0.97, 0.9) * spec * 0.5;
+    col += uSpec * spec;
     float shore = 1.0 - smoothstep(0.0, 0.075, vDepth);
     float ripple = 0.55 + 0.45 * sin(t * 1.3 + (p.x + p.y) * 7.0);
     col = mix(col, uFoam, shore * ripple * 0.7);
-    col += uFlowAmt * smoothstep(0.8, 1.0, streak) * 0.05;
+    col += uFlowAmt * smoothstep(0.8, 1.0, streak) * 0.05 * uFoam;
     gl_FragColor = vec4(col, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -93,6 +96,8 @@ function makeWaterMaterial(flowAmt: number) {
         uFoam: { value: new Color('#f3f6f0') },
         uSky: { value: new Color('#dbe9f6') },
         uSun: { value: new Vector3(13, 21, 12).normalize() },
+        /** sun (or moon) glint: colour × strength */
+        uSpec: { value: new Color(1, 0.97, 0.9).multiplyScalar(0.5) },
       },
     ]),
     vertexShader: waterVertex,
@@ -117,6 +122,7 @@ const fallVertex = /* glsl */ `
 
 const fallFragment = /* glsl */ `
   uniform float uTime;
+  uniform vec3 uTint;
   varying vec2 vUv;
   #include <common>
   #include <fog_pars_fragment>
@@ -135,7 +141,7 @@ const fallFragment = /* glsl */ `
     float fade = 1.0 - smoothstep(0.45, 1.0, uv.y);
     vec3 col = mix(vec3(0.55, 0.74, 0.86), vec3(0.97, 0.99, 1.0), smoothstep(0.3, 0.8, s));
     float alpha = (0.45 + 0.55 * s) * edge * fade * 0.92;
-    gl_FragColor = vec4(col, alpha);
+    gl_FragColor = vec4(col * uTint, alpha);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
     #include <fog_fragment>
@@ -161,11 +167,14 @@ const mistVertex = /* glsl */ `
 `;
 
 const mistFragment = /* glsl */ `
+  uniform vec3 uTint;
   varying float vAlpha;
+  #include <common>
   void main() {
     vec2 c = gl_PointCoord - 0.5;
     float a = smoothstep(0.5, 0.0, length(c)) * vAlpha;
-    gl_FragColor = vec4(vec3(1.0), a);
+    gl_FragColor = vec4(uTint, a);
+    #include <colorspace_fragment>
   }
 `;
 
@@ -335,7 +344,7 @@ export const Water = memo(function Water({ animate }: { animate: boolean }) {
   const fallMat = useMemo(
     () =>
       new ShaderMaterial({
-        uniforms: UniformsUtils.merge([UniformsLib.fog, { uTime: { value: 0 } }]),
+        uniforms: UniformsUtils.merge([UniformsLib.fog, { uTime: { value: 0 }, uTint: { value: new Color(1, 1, 1) } }]),
         vertexShader: fallVertex,
         fragmentShader: fallFragment,
         transparent: true,
@@ -348,7 +357,7 @@ export const Water = memo(function Water({ animate }: { animate: boolean }) {
   const mistMat = useMemo(
     () =>
       new ShaderMaterial({
-        uniforms: { uTime: { value: 0 }, uScale: { value: 400 } },
+        uniforms: { uTime: { value: 0 }, uScale: { value: 400 }, uTint: { value: new Color(1, 1, 1) } },
         vertexShader: mistVertex,
         fragmentShader: mistFragment,
         transparent: true,
@@ -369,9 +378,28 @@ export const Water = memo(function Water({ animate }: { animate: boolean }) {
     [lakeMat, riverMat, fallMat, mistMat, lake, river, fall, mist],
   );
 
+  const applied = useRef(0);
+
   useFrame((state) => {
     const fov = (state.camera as PerspectiveCamera).fov ?? 35;
     mistMat.uniforms.uScale.value = (state.size.height * state.viewport.dpr * 0.5) / Math.tan((fov * Math.PI) / 360);
+    // Time of day: reflections, depth colours, the sun's (or moon's) glint, and a dimmer waterfall at night.
+    if (applied.current !== environment.version) {
+      applied.current = environment.version;
+      const { water, light } = environment.values;
+      const [x, y, z] = lightDirection(light.az, Math.max(light.el, 5));
+      for (const m of [lakeMat, riverMat]) {
+        const u = m.uniforms;
+        u.uShallow.value.set(water.shallow);
+        u.uDeep.value.set(water.deep);
+        u.uFoam.value.set(water.foam);
+        u.uSky.value.set(water.sky);
+        u.uSpec.value.set(water.spec).multiplyScalar(water.specStrength);
+        u.uSun.value.set(x, y, z);
+      }
+      fallMat.uniforms.uTint.value.set(water.fallTint);
+      mistMat.uniforms.uTint.value.set(water.fallTint);
+    }
     if (!animate) return;
     const t = state.clock.elapsedTime;
     lakeMat.uniforms.uTime.value = t;

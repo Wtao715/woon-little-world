@@ -6,7 +6,7 @@
   overflow-y: hidden;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  background: var(--sea);
+  background: var(--env-sea, var(--sea));
 }
 .world-scroller::-webkit-scrollbar {
   display: none;
@@ -379,7 +379,21 @@
   opacity: 0.55;
 }
 .birds {
+  /* birds go home for the night (time of day, env/applyCss.ts) */
+  opacity: var(--env-birds, 1);
   animation: birds 38s linear infinite;
+}
+/* time of day: the sea reflects the sky, and a light tint lies over sea and land */
+.sea {
+  fill: var(--env-sea, #bfd9f2);
+}
+.sea-light {
+  fill: var(--env-sea-light, #c9e0f5);
+}
+.atmosphere {
+  fill: var(--env-shade, #fff);
+  opacity: var(--env-shade-a, 0);
+  pointer-events: none;
 }
 @keyframes birds {
   from {

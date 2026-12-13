@@ -11,6 +11,7 @@ import type { CameraApi } from './CameraRig';
 import { ControlsHud } from './ControlsHud';
 import { PlaceLabels } from './Labels';
 import { Scene } from './Scene';
+import { EnvInvalidate, SkyBackdrop, SkyPan } from './SkyBackdrop';
 
 export type World3DProps = {
   active: LocationId | null;
@@ -85,6 +86,7 @@ export default function World3D({ active, onOpen, onBackground, isDesktop, panel
   const [ready, setReady] = useState(false);
   const [paused, setPaused] = useState(false);
   const [stage, setStage] = useState<HTMLDivElement | null>(null);
+  const [sky, setSky] = useState<HTMLDivElement | null>(null);
   const labelRefs = useRef<Partial<Record<LocationId, HTMLButtonElement | null>>>({});
   const cameraApi = useRef<CameraApi | null>(null);
   const renderer = useRef<WebGLRenderer | null>(null);
@@ -170,6 +172,8 @@ export default function World3D({ active, onOpen, onBackground, isDesktop, panel
 
   return (
     <div className={`w3${ready ? ' is-ready' : ''}`} data-ready={ready ? 'true' : undefined} onPointerDown={stopIdle} onWheel={stopIdle}>
+      {/* The painted sky (sun, moon, stars), behind the transparent canvas: the island always covers it. */}
+      <SkyBackdrop skyRef={setSky} />
       {/* The stage holds the canvas and the labels: drags anywhere on it turn the island. */}
       <div className="w3-stage" ref={setStage}>
         <Canvas
@@ -211,6 +215,8 @@ export default function World3D({ active, onOpen, onBackground, isDesktop, panel
             onDecline={() => setQuality((q) => (q > 0 ? ((q - 1) as Quality) : q))}
             onFallback={() => setQuality(0)}
           />
+          <SkyPan target={sky} />
+          <EnvInvalidate />
           <Warmup setCompiled={setCompiled} />
           {compiled && <ReadySignal onReady={() => setReady(true)} />}
         </Canvas>

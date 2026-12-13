@@ -3,9 +3,16 @@
 .w3-loading {
   position: absolute;
   inset: 0;
+  /* The sky follows the time of day in Malaysia (env/applyCss.ts). The fallbacks are the morning sky. */
   background:
-    radial-gradient(110% 75% at 50% 42%, rgba(250, 252, 254, 0.9) 0%, rgba(250, 252, 254, 0) 62%),
-    linear-gradient(180deg, #c9dcf0 0%, #dce8f4 38%, #eaf0f4 68%, #f1eee6 100%);
+    radial-gradient(110% 75% at 50% 42%, var(--sky-glow, rgba(250, 252, 254, 0.9)) 0%, transparent 62%),
+    linear-gradient(
+      180deg,
+      var(--sky-top, #c9dcf0) 0%,
+      var(--sky-mid, #dce8f4) 38%,
+      var(--sky-low, #eaf0f4) 68%,
+      var(--sky-horizon, #f1eee6) 100%
+    );
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -50,6 +57,167 @@
 @keyframes w3-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+/* While the island is being built, the painted sky (and its stars) already shows behind the message. */
+.w3 > .w3-loading {
+  background: none;
+}
+html[data-sky='dark'] .w3-loading {
+  color: rgba(228, 234, 255, 0.88);
+}
+html[data-sky='dark'] .w3-loading-mark {
+  border-color: rgba(220, 228, 255, 0.2);
+  border-top-color: #cfdaff;
+}
+
+/* ───────── the painted sky: sun, moon and stars, behind the transparent canvas ───────── */
+/* The island is drawn in front of all of this, so none of it can ever cover a building or a label. */
+.w3-sky {
+  /* The sun and moon cross from the right (rising) to the left (setting) along this arc. */
+  --arc-left: 10%;
+  --arc-width: 80%;
+  --arc-top: clamp(34px, 4.6%, 56px);
+  --arc-drop: 46%;
+  --sun-size: 44px;
+  --moon-size: 30px;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: w3-sky-in 800ms var(--ease) both;
+}
+@keyframes w3-sky-in {
+  from {
+    opacity: 0;
+  }
+}
+.w3-sun,
+.w3-moon {
+  position: absolute;
+  border-radius: 50%;
+  /* --sky-pan: a gentle drift as the island turns (written by SkyPan in SkyBackdrop.tsx). */
+  transform: translate(calc(-50% + var(--sky-pan, 0px)), -50%);
+}
+.w3-sun {
+  width: var(--sun-size);
+  height: var(--sun-size);
+  left: calc(var(--arc-left) + (1 - var(--sun-p, 0.2)) * var(--arc-width));
+  top: calc(var(--arc-top) + (1 - var(--sun-h, 0.74)) * var(--arc-drop));
+  opacity: var(--sun-o, 1);
+}
+.w3-sun::before,
+.w3-sun::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+}
+/* a wide, soft halo */
+.w3-sun::before {
+  inset: -210%;
+  background: radial-gradient(
+    closest-side,
+    var(--sun-halo, rgba(255, 240, 210, 0.55)) 0%,
+    color-mix(in srgb, var(--sun-halo, rgba(255, 240, 210, 0.55)) 40%, transparent) 34%,
+    var(--sun-halo-0, rgba(255, 240, 210, 0)) 100%
+  );
+}
+/* the bright disc, with a soft edge */
+.w3-sun::after {
+  inset: 0;
+  background: radial-gradient(closest-side, #fffef9 0%, #fffef9 46%, var(--sun-core, #fffaf0) 80%, transparent 100%);
+  box-shadow: 0 0 20px 6px var(--sun-halo, rgba(255, 240, 210, 0.55));
+}
+.w3-moon {
+  width: var(--moon-size);
+  height: var(--moon-size);
+  left: calc(var(--arc-left) + (1 - var(--moon-p, 0.3)) * var(--arc-width));
+  top: calc(var(--arc-top) + (1 - var(--moon-h, 0.8)) * var(--arc-drop));
+  opacity: var(--moon-o, 0);
+  /* a pale disc with faint seas and a softly shaded edge */
+  background:
+    radial-gradient(circle at 36% 38%, rgba(176, 182, 206, 0.32) 0 13%, transparent 15%),
+    radial-gradient(circle at 60% 64%, rgba(176, 182, 206, 0.24) 0 10%, transparent 12%),
+    radial-gradient(circle at 63% 30%, rgba(176, 182, 206, 0.2) 0 7%, transparent 9%),
+    #f5f3ea;
+  box-shadow:
+    inset -5px -3px 6px rgba(150, 160, 200, 0.42),
+    0 0 14px 4px rgba(214, 224, 255, 0.32),
+    0 0 46px 16px rgba(170, 188, 255, 0.14);
+}
+
+/* Stars: a fixed, sparse field (more on bigger screens); a few of them twinkle, very slowly. */
+.w3-starfield {
+  position: absolute;
+  inset: 0 -48px;
+  opacity: var(--stars-o, 0);
+  transform: translateX(calc(var(--sky-pan, 0px) * 0.6));
+}
+html:not([data-stars='on']) .w3-starfield {
+  visibility: hidden;
+}
+.w3-stars {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.w3-tw {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  margin: -1.5px 0 0 -1.5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 5px 1px rgba(208, 222, 255, 0.6);
+}
+html[data-stars='on'] .w3-tw {
+  animation: w3-twinkle var(--tw, 5s) ease-in-out var(--tw-delay, 0s) infinite alternate;
+}
+@keyframes w3-twinkle {
+  to {
+    opacity: 0.3;
+  }
+}
+
+/* Shooting stars (Night only): a thin streak with a bright head, animated by ShootingStars.tsx. */
+.w3-shooting {
+  position: absolute;
+  inset: 0;
+}
+.w3-shoot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 2px;
+  border-radius: 2px;
+  opacity: 0;
+  transform-origin: 100% 50%;
+  background: linear-gradient(90deg, rgba(196, 212, 255, 0) 0%, rgba(214, 226, 255, 0.45) 60%, rgba(255, 255, 255, 0.95) 100%);
+  filter: drop-shadow(0 0 3px rgba(200, 216, 255, 0.8));
+  will-change: transform, opacity;
+}
+.w3-shoot::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px 2px rgba(220, 230, 255, 0.85);
+}
+
+/* Tall screens (phones): the open sky is the band between the top bar and the island. */
+@media (max-aspect-ratio: 4/5) {
+  .w3-sky {
+    --arc-left: 13%;
+    --arc-width: 74%;
+    --arc-top: clamp(92px, 11%, 124px);
+    --arc-drop: 15%;
+    --sun-size: 34px;
+    --moon-size: 24px;
   }
 }
 
@@ -277,5 +445,12 @@
 @media (prefers-reduced-motion: reduce) {
   .w3-canvas {
     transition: none;
+  }
+  .w3-sky,
+  html[data-stars='on'] .w3-tw {
+    animation: none;
+  }
+  .w3-shooting {
+    display: none;
   }
 }

@@ -55,8 +55,8 @@ export const Terrain = memo(function Terrain() {
   return (
     <g aria-hidden="true">
       {/* sea */}
-      <rect x={-3000} y={-3000} width={7600} height={7000} fill="#BFD9F2" />
-      <ellipse cx={810} cy={520} rx={900} ry={520} fill="#C9E0F5" />
+      <rect x={-3000} y={-3000} width={7600} height={7000} fill="#BFD9F2" className="sea" />
+      <ellipse cx={810} cy={520} rx={900} ry={520} fill="#C9E0F5" className="sea-light" />
       {/* island: foam, cliff edge, beach, grass */}
       <path d={ISLAND} fill="none" stroke="#E4F0FB" strokeWidth={70} strokeLinejoin="round" className="foam" />
       <path d={ISLAND} transform="translate(0 16)" fill="#C9B48F" stroke="#C9B48F" strokeWidth={44} strokeLinejoin="round" />

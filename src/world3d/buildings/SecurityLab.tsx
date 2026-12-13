@@ -44,7 +44,7 @@ function build(): Part[] {
   p.push(block('stone', [1.5, 0.05, 0.9], [0, 0, 1.0]));
   // Drum with a ribbon window
   p.push(cyl('concrete', DRUM_R, DRUM_R, DRUM_H, [0, BASE + DRUM_H / 2, DZ], { segs: 48 }));
-  p.push(cyl('glow', DRUM_R + 0.006, DRUM_R + 0.006, 0.17, [0, BASE + 0.6, DZ], { segs: 48, open: true }));
+  p.push(cyl('window', DRUM_R + 0.006, DRUM_R + 0.006, 0.17, [0, BASE + 0.6, DZ], { segs: 48, open: true }));
   p.push(cyl('glass', DRUM_R + 0.02, DRUM_R + 0.02, 0.19, [0, BASE + 0.6, DZ], { segs: 48, open: true }));
   for (let i = 0; i < 16; i++) {
     const a = (i / 16) * Math.PI * 2;

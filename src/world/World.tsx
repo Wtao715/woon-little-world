@@ -161,6 +161,9 @@ export function World({ active, onOpen, onBackground, isDesktop, panelWidth, red
       >
         <Terrain />
         <Ambient />
+        {/* Time of day: a tint over sea and land (warm at golden hour, deep blue at night); the places
+            stay bright on top, so their lit windows and lamps glow. */}
+        <rect className="atmosphere" x={-3000} y={-3000} width={7600} height={7000} aria-hidden="true" />
         <g className="places">
           {locations.map((loc) => {
             const spec = SPECS[loc.id];

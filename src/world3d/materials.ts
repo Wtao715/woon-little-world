@@ -22,7 +22,11 @@ export const MAT = {
   metal: std('#b9c2cc', 0.35, 0.7),
   dome: std('#eef2f5', 0.32, 0.25),
   glass: std('#a9c5e0', 0.05, 0.1, { transparent: true, opacity: 0.4, envMapIntensity: 1.6, depthWrite: false }),
+  /** small light sources: path lamps, the porch light, the jetty lantern (brighter at night) */
   glow: std('#fff3dc', 0.6, 0, { emissive: '#ffcf8f', emissiveIntensity: 0.8 }),
+  /** lit rooms behind windows (and the Security Lab's lit band): same settings as glow, so the same
+   *  shader; warmer and brighter at night (see Lighting.tsx) */
+  window: std('#fff3dc', 0.6, 0, { emissive: '#ffcf8f', emissiveIntensity: 0.8 }),
   blue: std('#4a7fc1', 0.6),
   teal: std('#5fa3a0', 0.6),
   gold: std('#e3b469', 0.55),
@@ -38,4 +42,4 @@ export const MAT = {
 export type MatKey = keyof typeof MAT;
 
 /** Materials that should never cast shadows (glass, light sources). */
-export const NO_CAST: ReadonlySet<MatKey> = new Set<MatKey>(['glass', 'glow']);
+export const NO_CAST: ReadonlySet<MatKey> = new Set<MatKey>(['glass', 'glow', 'window']);

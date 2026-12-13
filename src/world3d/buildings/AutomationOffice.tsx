@@ -36,7 +36,7 @@ function build(): Part[] {
     tri.closePath();
     p.push(extrude('roof', tri, D + 0.06, [x0, TOP, 0]));
     p.push(box('glass', [0.012, RISE - 0.06, D - 0.12], [x0 - 0.008, TOP + RISE / 2, 0]));
-    p.push(box('glow', [0.006, RISE - 0.1, D - 0.2], [x0 + 0.004, TOP + RISE / 2 - 0.02, 0]));
+    p.push(box('window', [0.006, RISE - 0.1, D - 0.2], [x0 + 0.004, TOP + RISE / 2 - 0.02, 0]));
     const cx = x0 + TOOTH / 2 + Math.sin(ang) * 0.02;
     const cy = TOP + RISE / 2 + Math.cos(ang) * 0.02;
     p.push(box('solar', [slope * 0.84, 0.02, D - 0.3], [cx, cy, 0], [0, 0, -ang]));

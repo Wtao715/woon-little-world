@@ -26,7 +26,7 @@ export function windowZ(w: number, h: number, pos: V3, o: WindowOpts = {}): Part
   const t = 0.032;
   const parts: Part[] = [];
   // Windows are applied onto the wall face: lit room, then glass, then the frame, each a hair proud of the wall.
-  if (!o.see) parts.push(box(o.lit === false ? 'frame' : 'glow', [w - 0.02, h - 0.02, 0.008], [x, y, z + 0.006]));
+  if (!o.see) parts.push(box(o.lit === false ? 'frame' : 'window', [w - 0.02, h - 0.02, 0.008], [x, y, z + 0.006]));
   const gz = o.see ? z : z + 0.014;
   parts.push(box('glass', [w, h, 0.01], [x, y, gz]));
   const fz = gz + 0.012;

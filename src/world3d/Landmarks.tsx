@@ -4,6 +4,7 @@
 import { memo, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MeshStandardMaterial, Shape } from 'three';
+import { environment } from '../env/store';
 import { LIGHTHOUSE_ANGLE } from './layout';
 import { Merged } from './Merged';
 import { DEG, fromPolar } from './math';
@@ -41,7 +42,7 @@ function buildLighthouse(): Part[] {
   roof.lineTo(0, 0.3);
   roof.closePath();
   cottage.push(extrude('roofDark', roof, 0.9, [0, 0.46, 0], [0, -Math.PI / 2, 0]));
-  cottage.push(box('glow', [0.18, 0.16, 0.01], [0.18, 0.26, 0.285]), box('timberDark', [0.16, 0.3, 0.02], [-0.18, 0.19, 0.29]));
+  cottage.push(box('window', [0.18, 0.16, 0.01], [0.18, 0.26, 0.285]), box('timberDark', [0.16, 0.3, 0.02], [-0.18, 0.19, 0.29]));
   p.push(...moved(cottage, [0.95, 0, 0.1], [0, -0.25, 0]));
   return p;
 }
@@ -118,7 +119,9 @@ export const Landmarks = memo(function Landmarks({ animate }: { animate: boolean
     return Math.max(heightAt(BRIDGE.x - dx, BRIDGE.z - dz), heightAt(BRIDGE.x + dx, BRIDGE.z + dz)) + 0.02;
   }, []);
   useFrame((state) => {
-    lampMat.emissiveIntensity = animate ? 1.0 + 0.5 * Math.sin(state.clock.elapsedTime * 1.2) : 1.2;
+    // The lighthouse lamp pulses as before, a little brighter after dark (lamps are 0.8 in the morning).
+    const night = environment.values.lights.lamps / 0.8;
+    lampMat.emissiveIntensity = (animate ? 1.0 + 0.5 * Math.sin(state.clock.elapsedTime * 1.2) : 1.2) * night;
   });
   return (
     <group>

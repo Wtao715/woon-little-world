@@ -76,7 +76,7 @@ export function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
   );
 }
 
-type IconName = keyof typeof ICONS;
+export type IconName = keyof typeof ICONS;
 const ICONS = {
   arrowLeft: <path d="M15 18l-6-6 6-6" />,
   arrowRight: <path d="M9 18l6-6-6-6" />,
@@ -140,4 +140,36 @@ const ICONS = {
     </>
   ),
   sparkle: <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6" />,
+  // time of day
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </>
+  ),
+  sunrise: (
+    <>
+      <path d="M3 19h18M7 19a5 5 0 0110 0M4.8 14.2l1.5 1M19.2 14.2l-1.5 1" />
+      <path d="M12 3.5v6.5M9.3 6.2L12 3.5l2.7 2.7" />
+    </>
+  ),
+  sun: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4" />
+    </>
+  ),
+  sunHigh: (
+    <>
+      <circle cx="12" cy="12" r="4.6" fill="currentColor" />
+      <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" />
+    </>
+  ),
+  sunset: (
+    <>
+      <path d="M3 19h18M7 19a5 5 0 0110 0M4.8 14.2l1.5 1M19.2 14.2l-1.5 1" />
+      <path d="M12 3.5v6.5M9.3 7.3L12 10l2.7-2.7" />
+    </>
+  ),
+  moon: <path d="M19.5 14.6A8 8 0 019.4 4.5a8 8 0 1010.1 10.1z" />,
 };
