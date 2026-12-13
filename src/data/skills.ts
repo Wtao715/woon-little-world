@@ -73,9 +73,9 @@ export const skillBeds: SkillBed[] = [
     name: 'Tools',
     color: '#8A9BB0',
     skills: [
-      { id: 'git', name: 'Git & GitHub', usedIn: ['booknest'] },
+      { id: 'git', name: 'Git & GitHub', usedIn: ['booknest', 'rms'] },
       { id: 'linux', name: 'Linux', usedIn: [] },
-      { id: 'postman', name: 'Postman', usedIn: [] },
+      { id: 'postman', name: 'Postman', usedIn: ['rms'] },
       { id: 'cloudflare', name: 'Cloudflare', usedIn: [] },
       { id: 'xampp', name: 'XAMPP', usedIn: ['booknest'] },
     ],

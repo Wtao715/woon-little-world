@@ -10,6 +10,7 @@ import './styles/global.css';
 import './styles/world.css';
 import './styles/world3d.css';
 import './styles/panel.css';
+import './styles/architecture.css';
 import App from './App';
 
 createRoot(document.getElementById('root')!).render(

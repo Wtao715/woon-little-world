@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import type { LocationId } from '../../data/locations';
+import { rmsArchitecture } from '../../data/architecture';
 import { achievements, contact, education, profile } from '../../data/profile';
 import { excelAutomation, projects } from '../../data/projects';
 import { skillBeds, skillById } from '../../data/skills';
 import { locationById } from '../../data/locations';
 import { useClipboard } from '../../hooks/misc';
 import { Chip, FlowDiagram, Icon, Pending, Section } from '../../ui/basics';
+import { ArchitectureExplorer } from '../../ui/architecture/ArchitectureExplorer';
 import { OrderJourney } from '../../ui/OrderJourney';
 import { ProjectCard } from '../../ui/ProjectCard';
 import { ResumeActions } from '../../ui/ResumeActions';
@@ -118,6 +120,9 @@ export function DevStudioView({ go }: ViewProps) {
       </Section>
       <Section title="Featured project">
         <ProjectCard project={rms} defaultOpen onSkill={toSkill(go)} />
+      </Section>
+      <Section title="Architecture explorer" aside={<span className="badge">Interactive</span>}>
+        <ArchitectureExplorer arch={rmsArchitecture} onSkill={toSkill(go)} />
       </Section>
       <Section title="Also built">
         <button type="button" className="next-card" onClick={() => go('booknest')}>

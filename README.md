@@ -31,6 +31,7 @@ All text lives in `src/data/`:
 
 - `profile.ts`: summary, education, achievements, contact details. `background` is a placeholder (`pending: true`).
 - `projects.ts`: project cards. `excelAutomation` holds the Automation Office case study (problem, workflow steps, result).
+- `architecture.ts`: the Architecture Explorer for the Recruitment Management System (Dev Studio): layers, backend modules, connections, request and auth flows, and the stack. Every line must trace to the resume or a confirmed fact; the file header lists what is deliberately left out.
 - `skills.ts`: skill beds; `usedIn` links each skill to project ids.
 - `locations.ts`: place names, taglines and accent colours (and positions on the 2D map).
 

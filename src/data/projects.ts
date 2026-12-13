@@ -32,14 +32,7 @@ export const projects: Record<string, Project> = {
       'Built applicant management, file upload, notification and PDF export modules to streamline recruitment workflows.',
       'Improved application performance through server-side filtering, pagination, search and optimised database queries.',
     ],
-    flow: {
-      title: 'How it fits together',
-      nodes: [
-        { label: 'React.js', sub: 'Frontend components' },
-        { label: 'Express REST API', sub: 'JWT auth · RBAC' },
-        { label: 'PostgreSQL', sub: 'Schemas · optimised queries' },
-      ],
-    },
+    // No static flow here: the Architecture Explorer (data/architecture.ts) shows how it fits together.
     links: [],
     location: 'dev-studio',
   },

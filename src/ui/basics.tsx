@@ -125,5 +125,19 @@ const ICONS = {
     </>
   ),
   chevronDown: <path d="M6 9l6 6 6-6" />,
+  expand: <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />,
+  play: <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />,
+  pause: (
+    <>
+      <rect x="6.5" y="5" width="3.6" height="14" rx="1" fill="currentColor" stroke="none" />
+      <rect x="13.9" y="5" width="3.6" height="14" rx="1" fill="currentColor" stroke="none" />
+    </>
+  ),
+  restart: (
+    <>
+      <path d="M4 4.5v5h5" />
+      <path d="M5.1 14.5a7.5 7.5 0 101.8-7.7L4 9.5" />
+    </>
+  ),
   sparkle: <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6" />,
 };
