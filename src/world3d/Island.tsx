@@ -252,8 +252,8 @@ function buildPath() {
 }
 
 type Props = {
-  /** Called for a click (not a drag) on open ground. */
-  onGroundClick: () => void;
+  /** Called for a click (not a drag) on open ground, with the point that was clicked. */
+  onGroundClick: (x: number, z: number) => void;
 };
 
 export const Island = memo(function Island({ onGroundClick }: Props) {
@@ -265,7 +265,7 @@ export const Island = memo(function Island({ onGroundClick }: Props) {
   const stop = (e: ThreeEvent<PointerEvent>) => e.stopPropagation();
   const click = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
-    if (e.delta <= 6) onGroundClick();
+    if (e.delta <= 6) onGroundClick(e.point.x, e.point.z);
   };
 
   return (

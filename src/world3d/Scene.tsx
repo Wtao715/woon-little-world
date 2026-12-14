@@ -1,6 +1,6 @@
 // Everything inside the 3D canvas.
 
-import type { ComponentType, Dispatch, RefObject, SetStateAction } from 'react';
+import { useCallback, useRef, type ComponentType, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import { locationById, type LocationId } from '../data/locations';
 import { Ambient3D } from './Ambient3D';
 import { AutomationOffice } from './buildings/AutomationOffice';
@@ -12,6 +12,7 @@ import { SecurityLab } from './buildings/SecurityLab';
 import { SkillGarden } from './buildings/SkillGarden';
 import type { BuildingProps } from './buildings/types';
 import { CameraRig, type CameraApi } from './CameraRig';
+import { Character, type CharacterApi } from './Character';
 import { Island } from './Island';
 import { LabelProjector, type LabelRefs } from './Labels';
 import { Landmarks } from './Landmarks';
@@ -49,6 +50,17 @@ export type SceneProps = {
 
 export function Scene(p: SceneProps) {
   const animate = !p.reducedMotion;
+  const character = useRef<CharacterApi | null>(null);
+  const { active, onBackground } = p;
+  // A click on open ground: with a place open, it only closes the panel (as before); otherwise the
+  // character walks there.
+  const groundClick = useCallback(
+    (x: number, z: number) => {
+      if (active) onBackground();
+      else character.current?.moveTo(x, z);
+    },
+    [active, onBackground],
+  );
   return (
     <>
       <Lighting shadows={p.shadows} shadowMapSize={p.shadowMapSize} />
@@ -60,7 +72,7 @@ export function Scene(p: SceneProps) {
         apiRef={p.cameraApi}
         domElement={p.controlsElement}
       />
-      <Island onGroundClick={p.onBackground} />
+      <Island onGroundClick={groundClick} />
       <Water animate={animate} />
       <Nature />
       <Landmarks animate={animate} />
@@ -84,6 +96,7 @@ export function Scene(p: SceneProps) {
           </PlaceAnchor>
         );
       })}
+      <Character active={p.active} reducedMotion={p.reducedMotion} apiRef={character} />
       <LabelProjector refs={p.labelRefs} />
     </>
   );

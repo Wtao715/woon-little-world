@@ -7,9 +7,9 @@ import { MeshStandardMaterial, Shape } from 'three';
 import { environment } from '../env/store';
 import { LIGHTHOUSE_ANGLE } from './layout';
 import { Merged } from './Merged';
-import { DEG, fromPolar } from './math';
 import { block, box, cyl, extrude, lathe, moved, type Part } from './parts';
-import { BRIDGE, PATH_LOOP } from './paths';
+import { BRIDGE } from './paths';
+import { bridgeBaseY, getBenches } from './scenery';
 import { LIGHTHOUSE, heightAt } from './terrain';
 
 function buildLighthouse(): Part[] {
@@ -77,33 +77,16 @@ function buildBridge(): Part[] {
 }
 
 function buildBenches(): Part[] {
-  // A bench beside the path at a few scenic points: by the lake, the orchard and the lighthouse.
+  // A bench beside the path at a few scenic points (placed in scenery.ts): by the lake, the orchard and the lighthouse.
   const p: Part[] = [];
-  const marks = [52, 140, 205, 300].map((deg) => {
-    // nearest path point to that bearing
-    let best = PATH_LOOP[0];
-    let bestD = Infinity;
-    for (const pt of PATH_LOOP) {
-      const d = Math.abs(Math.atan2(Math.sin(Math.atan2(pt[0], pt[1]) - deg * DEG), Math.cos(Math.atan2(pt[0], pt[1]) - deg * DEG)));
-      if (d < bestD) {
-        bestD = d;
-        best = pt;
-      }
-    }
-    return best;
-  });
-  for (const [px, pz] of marks) {
-    const a = Math.atan2(px, pz);
-    // Just inside the path, facing outwards to the view.
-    const [x, z] = fromPolar(a, Math.hypot(px, pz) - 0.62);
-    const y = heightAt(x, z);
+  for (const b of getBenches()) {
     const bench: Part[] = [
       block('timber', [0.5, 0.035, 0.16], [0, 0.2, 0]),
       block('timber', [0.5, 0.12, 0.03], [0, 0.26, -0.08]),
       block('frame', [0.03, 0.2, 0.14], [-0.21, 0, 0]),
       block('frame', [0.03, 0.2, 0.14], [0.21, 0, 0]),
     ];
-    p.push(...moved(bench, [x, y, z], [0, a, 0]));
+    p.push(...moved(bench, [b.x, b.y, b.z], [0, b.yaw, 0]));
   }
   return p;
 }
@@ -112,12 +95,7 @@ const lampMat = new MeshStandardMaterial({ color: '#fff6e3', emissive: '#ffd49a'
 
 export const Landmarks = memo(function Landmarks({ animate }: { animate: boolean }) {
   const lighthouseY = useMemo(() => heightAt(LIGHTHOUSE.x, LIGHTHOUSE.z), []);
-  const bridgeY = useMemo(() => {
-    if (!BRIDGE) return 0;
-    const dx = Math.sin(BRIDGE.yaw) * (BRIDGE.span / 2);
-    const dz = Math.cos(BRIDGE.yaw) * (BRIDGE.span / 2);
-    return Math.max(heightAt(BRIDGE.x - dx, BRIDGE.z - dz), heightAt(BRIDGE.x + dx, BRIDGE.z + dz)) + 0.02;
-  }, []);
+  const bridgeY = useMemo(bridgeBaseY, []);
   useFrame((state) => {
     // The lighthouse lamp pulses as before, a little brighter after dark (lamps are 0.8 in the morning).
     const night = environment.values.lights.lamps / 0.8;

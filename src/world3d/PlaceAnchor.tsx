@@ -10,6 +10,9 @@ import type { LocationId } from '../data/locations';
 import type { PlaceSpot } from './layout';
 import { heightAt } from './terrain';
 
+/** How far each building is currently lifted (it rises a little while hovered or open). */
+export const placeLift: Partial<Record<LocationId, number>> = {};
+
 type Props = {
   spot: PlaceSpot;
   accent: string;
@@ -55,6 +58,7 @@ export function PlaceAnchor({ spot, accent, active, hovered, reducedMotion, onOp
     const on = hovered || active;
     const k = reducedMotion ? 1 : 1 - Math.exp(-dt * 9);
     g.position.y += ((on ? 0.07 : 0) - g.position.y) * k;
+    placeLift[spot.id] = g.position.y;
     const s = g.scale.x + ((on ? 1.025 : 1) - g.scale.x) * k;
     g.scale.setScalar(s);
     const pulse = active && !reducedMotion ? 0.12 * Math.sin(state.clock.elapsedTime * 2.2) : 0;

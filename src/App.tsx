@@ -131,8 +131,8 @@ export default function App() {
         <p className="hint" aria-hidden="true">
           {mode === '3d' ? (
             <>
-              <span className="hint-desktop">Drag to turn the island · scroll to zoom · click a building</span>
-              <span className="hint-mobile">Drag to turn · pinch to zoom · tap a building</span>
+              <span className="hint-desktop">Drag to turn the island · scroll to zoom · click a building · click the ground to walk</span>
+              <span className="hint-mobile">Drag to turn · tap a building or the ground</span>
             </>
           ) : (
             <>

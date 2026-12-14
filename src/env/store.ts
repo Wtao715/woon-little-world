@@ -154,6 +154,9 @@ const subscribeState = (fn: () => void) => {
 };
 const getState = () => state;
 
+/** The current time, mode and period, for code outside React (the character's daily routine reads it). */
+export const getEnvironmentState = getState;
+
 /** Time, mode and period for the UI (re-renders about once a minute, or when a preview changes). */
 export const useEnvironmentState = () => useSyncExternalStore(subscribeState, getState);
 
