@@ -1,6 +1,6 @@
 // The code-built character: a small, friendly cartoon figure made from simple shapes, in the island's
-// own style. Black middle-part hair, round glasses, a white jacket with a dark collar, dark loose
-// trousers and white sneakers.
+// own style. Fluffy middle-part hair (black at the roots, smoky silver-grey through the lengths; built in
+// hair.ts), round glasses, a white jacket with a dark collar, dark loose trousers and white sneakers.
 //
 // The figure is one mesh, so it costs a single draw call (two with its shadow). Each body part is built
 // once around its joint; every frame the joints are posed and the parts' corners moved with them on
@@ -29,6 +29,7 @@ import {
   Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { buildHair } from './hair';
 import { Animator, BODY, J } from './poses';
 import type { Action, CharacterRig, Motion } from './rig';
 
@@ -94,76 +95,6 @@ function rod(a: [number, number, number], b: [number, number, number], r: number
 const box = (size: [number, number, number], color: string, pos: [number, number, number], rot: [number, number, number] = [0, 0, 0]) =>
   paint(new BoxGeometry(...size), color, pos, rot);
 
-/**
- * Middle-part "curtain" hair: a cap round the head whose lower edge is set per direction: high at the
- * parting, sweeping down to the brows on either side, over the tops of the ears and down to the nape.
- */
-function hairCap(radius: number): BufferGeometry {
-  const cols = 56;
-  const rows = 14;
-  // [angle from the front, angle down from the crown]
-  const edge: [number, number][] = [
-    [0, 0.6],
-    [0.14, 0.86],
-    [0.4, 1.04],
-    [0.8, 1.16],
-    [1.25, 1.36],
-    [1.6, 1.44],
-    [2.0, 1.72],
-    [2.5, 1.95],
-    [Math.PI, 2.0],
-  ];
-  const limit = (a: number) => {
-    for (let i = 1; i < edge.length; i++) {
-      if (a <= edge[i][0]) {
-        const [a0, t0] = edge[i - 1];
-        const [a1, t1] = edge[i];
-        return t0 + ((t1 - t0) * (a - a0)) / (a1 - a0);
-      }
-    }
-    return edge[edge.length - 1][1];
-  };
-  const pos: number[] = [];
-  for (let j = 0; j <= cols; j++) {
-    const phi = -Math.PI + (j / cols) * Math.PI * 2;
-    const a = Math.abs(phi);
-    const T = limit(a);
-    for (let i = 0; i <= rows; i++) {
-      const u = i / rows;
-      const th = u * T;
-      // Fuller over the crown, and the two curtains swell a little either side of the parting.
-      const swell = 0.006 * Math.sin(Math.min(1, a / 0.5) * Math.PI) * (1 - u);
-      const r = radius + 0.011 * Math.cos(th * 0.85) + swell - (i === rows ? 0.004 : 0);
-      pos.push(r * Math.sin(th) * Math.sin(phi), r * Math.cos(th), r * Math.sin(th) * Math.cos(phi));
-    }
-  }
-  const idx: number[] = [];
-  for (let j = 0; j < cols; j++) {
-    const phiMid = -Math.PI + ((j + 0.5) / cols) * Math.PI * 2;
-    for (let i = 0; i < rows; i++) {
-      // The parting: a fine line from the crown to the hairline at the front.
-      if (Math.abs(phiMid) < 0.06 && i >= 2) continue;
-      const a = j * (rows + 1) + i;
-      const b = (j + 1) * (rows + 1) + i;
-      idx.push(a, a + 1, b, b, a + 1, b + 1);
-    }
-  }
-  const geo = new BufferGeometry();
-  geo.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
-  geo.setIndex(idx);
-  geo.computeVertexNormals();
-  // Make sure the faces point outwards.
-  const n = geo.attributes.normal;
-  const p = geo.attributes.position;
-  const k = Math.floor(rows / 2);
-  if (n.getY(k) * p.getY(k) + n.getZ(k) * p.getZ(k) + n.getX(k) * p.getX(k) < 0) {
-    for (let i = 0; i < idx.length; i += 3) [idx[i + 1], idx[i + 2]] = [idx[i + 2], idx[i + 1]];
-    geo.setIndex(idx);
-    geo.computeVertexNormals();
-  }
-  return geo;
-}
-
 // ───────── the figure ─────────
 
 type Part = { joint: Object3D; geo: BufferGeometry };
@@ -224,7 +155,7 @@ function buildBody() {
     paint(new TorusGeometry(0.047, 0.015, 6, 18), C.collar, [0, 0.141, 0.004], [Math.PI / 2, 0, 0], [1, 0.86, 1]),
   );
 
-  // Head: neck, face, ears, glasses, nose, smile and hair (the eyes are separate, so they can blink).
+  // Head: neck, face, ears, glasses, nose and smile; the hair; the eyes (separate, so they can blink).
   const H = 0.1; // head centre above the head joint
   const R = 0.112;
   part(
@@ -244,8 +175,8 @@ function buildBody() {
     // eyebrows, just above the rims
     box([0.029, 0.006, 0.0065], C.hair, [0.041, H + 0.048, 0.1], [0, 0.22, -0.1]),
     box([0.029, 0.006, 0.0065], C.hair, [-0.041, H + 0.048, 0.1], [0, -0.22, 0.1]),
-    paint(hairCap(R), C.hair, [0, H, 0], [0, 0, 0], [1, 1, 0.97]),
   );
+  part(head, buildHair(R, H));
   part(eyes, ball(0.0125, C.eye, [0.04, 0, 0], [1, 1.3, 0.5], 8, 6), ball(0.0125, C.eye, [-0.04, 0, 0], [1, 1.3, 0.5], 8, 6));
 
   // Arms: white sleeves, skin-tone hands.

@@ -292,11 +292,12 @@ const lookUp: Clip = (o, c) => {
 const stretch: Clip = (o, c) => {
   standing(o, c, 0);
   const s = c.still ? 0 : Math.sin(c.t * 1.2);
+  // Arms up and a little apart, in a V (so the hands pass clear of the head, the ears and the hair).
   o[J.shLX] = -2.95;
-  o[J.shLZ] = 0.22;
+  o[J.shLZ] = 0.48;
   o[J.elL] = -0.12;
   o[J.shRX] = -2.95;
-  o[J.shRZ] = -0.22;
+  o[J.shRZ] = -0.48;
   o[J.elR] = -0.12;
   o[J.spineRZ] = 0.2 * s;
   o[J.hipsRZ] = -0.06 * s;

@@ -84,7 +84,7 @@ In development only, `?myt=21:00` in the address pins the Malaysia time, and `wi
 
 ## The little character
 
-A small cartoon figure who stands in for Woon: black middle-part hair, round glasses, a white jacket with a dark collar, dark loose trousers and white sneakers. It is drawn in code like the rest of the island.
+A small cartoon figure who stands in for Woon: fluffy middle-part hair (black at the roots, smoky silver-grey through the lengths), round glasses, a white jacket with a dark collar, dark loose trousers and white sneakers. It is drawn in code like the rest of the island.
 
 - **On its own,** it goes about its day all over the island. It sits on benches and porch steps, works on a laptop by the Dev Studio and the Automation Office, looks up into trees, watches the lake, the garden beds and the views from the edge, lies on the grass, stretches, and waves at front doors. Each next step is a weighted random choice that favours a pleasant walk and places it has not been to lately, so there is no fixed route.
 - **It follows the time of day,** including a previewed period. At dawn it stretches outside home and takes a first walk; in the daytime it works and drops by the doors; at golden hour it prefers benches, the lake and the views; at night it stays near home, sits on the porch step and watches the stars. These are tendencies, not a timetable.
@@ -102,13 +102,13 @@ A small cartoon figure who stands in for Woon: black middle-part hair, round gla
 | `src/character/brain.ts` | What to do next when nobody has asked: the weighted choice and the time-of-day preferences. |
 | `src/character/controller.ts` | The one place that decides what the character is doing: the visitor's commands, its own plans, walking, sitting and standing. |
 | `src/world3d/Character.tsx` | Shows it: advances the controller each frame, places the figure and draws the marker ring. |
-| `src/world3d/avatar/` | The figure (`CodeAvatar.ts`) and its poses and animations (`poses.ts`), behind a small interface (`rig.ts`). |
+| `src/world3d/avatar/` | The figure (`CodeAvatar.ts`), its hair (`hair.ts`) and its poses and animations (`poses.ts`), behind a small interface (`rig.ts`). |
 
 ### Common changes
 
 - **Change its routine:** `APPEAL` in `brain.ts` sets how much each activity appeals in each period, and `DWELL` how long each one lasts.
 - **Add a place for it to go:** add it in `places.ts` with where to stand, which way to face and what it may do there.
-- **Change its look:** `COLORS` at the top of `avatar/CodeAvatar.ts`, and the shapes below it.
+- **Change its look:** `COLORS` at the top of `avatar/CodeAvatar.ts`, and the shapes below it. The hair is in `avatar/hair.ts`: `HAIR_TONES` for its colours, and `LOCKS` for each lock's path, width, volume, flip and colour (from black to silver).
 - **Swap in a rigged 3D model later:** write a second figure that implements `CharacterRig` from `avatar/rig.ts`, for example a GLB played with Drei's `useAnimations`. Navigation and behaviour stay as they are. Front doors are already recorded as places, ready for an "enter" step if buildings ever get interiors.
 
 ## Resume PDF
@@ -134,7 +134,7 @@ The path is configured in `src/config.ts`. Until that file exists, the button fa
 
 ## Performance
 
-- The 3D code is about 300 KB gzipped, of which the character is about 16 KB. The rest of the site is about 100 KB and appears first.
+- The 3D code is about 300 KB gzipped, of which the character is about 19 KB. The rest of the site is about 100 KB and appears first.
 - No images or models are downloaded: shapes are generated in code, and colours come from shared materials.
 - Trees, shrubs and flowers are drawn with instancing (many copies in one draw call). Each building is merged into one mesh per material.
 - Quality adapts automatically. Slower devices get a lower resolution and, if needed, no shadows. Phones start one step lower.
